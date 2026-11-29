@@ -182,21 +182,43 @@ jobs:
         if: env.KSU_VARIANT == 'sukisu-ultra'
         working-directory: ${{ env.WORKSPACE }}/android-kernel
         run: |
-          echo "[*] Searching for SukiSU hook symbols..."
+          echo "[*] Fixing SukiSU static hook symbols..."
 
-          # پیدا کردن فایل‌هایی که هوک‌ها توشون هستن
-          echo "=== Searching for ksu_*_hook ==="
-          grep -rn "ksu_vfs_read_hook\|ksu_execveat_hook\|ksu_input_hook" KernelSU/ --include="*.h" --include="*.c" | head -30 || true
+          # 1. حذف static از ksud.c
+          if [ -f KernelSU/kernel/runtime/ksud.c ]; then
+            sed -i 's/static bool ksu_vfs_read_hook/bool ksu_vfs_read_hook/g' KernelSU/kernel/runtime/ksud.c
+            sed -i 's/static bool ksu_input_hook/bool ksu_input_hook/g' KernelSU/kernel/runtime/ksud.c
+            echo "[+] Removed static from ksud.c"
+          fi
 
-          echo ""
-          echo "=== Listing KernelSU structure ==="
-          find KernelSU -type f -name "*.h" -o -name "*.c" | head -50
+          # 2. حذف static از ksud_integration.c (اگر وجود داشته باشه)
+          if [ -f KernelSU/kernel/runtime/ksud_integration.c ]; then
+            sed -i 's/static bool ksu_vfs_read_hook/bool ksu_vfs_read_hook/g' KernelSU/kernel/runtime/ksud_integration.c
+            sed -i 's/static bool ksu_input_hook/bool ksu_input_hook/g' KernelSU/kernel/runtime/ksud_integration.c
+            echo "[+] Removed static from ksud_integration.c"
+          fi
 
-          echo ""
-          echo "=== Checking include and core ==="
-          ls -la KernelSU/include/ || true
-          ls -la KernelSU/core/ || true
-          ls -la KernelSU/hook/ || true
+          # 3. درست کردن هدر ksud.h
+          if [ -f KernelSU/kernel/runtime/ksud.h ]; then
+            sed -i 's/static bool ksu_vfs_read_hook/extern bool ksu_vfs_read_hook/g' KernelSU/kernel/runtime/ksud.h
+            sed -i 's/static bool ksu_input_hook/extern bool ksu_input_hook/g' KernelSU/kernel/runtime/ksud.h
+            echo "[+] Fixed ksud.h to use extern"
+          fi
+
+          # 4. اضافه کردن ksu_execveat_hook اگر نبود
+          if ! grep -q "ksu_execveat_hook" KernelSU/kernel/runtime/ksud.c; then
+            sed -i '/bool ksu_vfs_read_hook/a bool ksu_execveat_hook __read_mostly = true;' KernelSU/kernel/runtime/ksud.c
+            echo "[+] Added ksu_execveat_hook definition"
+          fi
+
+          if [ -f KernelSU/kernel/runtime/ksud.h ] && ! grep -q "ksu_execveat_hook" KernelSU/kernel/runtime/ksud.h; then
+            sed -i '/extern bool ksu_vfs_read_hook/a extern bool ksu_execveat_hook;' KernelSU/kernel/runtime/ksud.h
+            echo "[+] Added ksu_execveat_hook declaration"
+          fi
+
+          echo "[+] SukiSU hook symbols fix completed"
+          echo "=== Verification ==="
+          grep -n "ksu_vfs_read_hook\|ksu_input_hook\|ksu_execveat_hook" KernelSU/kernel/runtime/ksud.c KernelSU/kernel/runtime/ksud.h || true
 
       - name: Set up ccache
         if: env.ENABLE_CCACHE == 'true'
