@@ -178,6 +178,44 @@ jobs:
       - name: Apply kernel patches
         run: bash scripts/patches.sh all
 
+      - name: Fix SukiSU missing hook symbols
+        if: env.KSU_VARIANT == 'sukisu-ultra'
+        working-directory: ${{ env.WORKSPACE }}/android-kernel
+        run: |
+          echo "[*] Patching SukiSU-Ultra missing hook symbols..."
+
+          # --- Fix ksu.h ---
+          if [ -f KernelSU/kernel/ksu.h ]; then
+            if ! grep -q "ksu_vfs_read_hook" KernelSU/kernel/ksu.h; then
+              sed -i '/#endif/i#if defined(CONFIG_KSU_MANUAL_HOOK)\nextern bool ksu_vfs_read_hook;\nextern bool ksu_execveat_hook;\nextern bool ksu_input_hook;\n#endif' KernelSU/kernel/ksu.h
+              echo "[+] Patched ksu.h"
+            else
+              echo "[*] ksu.h already has declarations"
+            fi
+          else
+            echo "[!] KernelSU/kernel/ksu.h not found"
+            ls -la KernelSU/kernel/ || true
+          fi
+
+          # --- Fix ksud.c ---
+          if [ -f KernelSU/kernel/ksud.c ]; then
+            if ! grep -q "bool ksu_vfs_read_hook" KernelSU/kernel/ksud.c; then
+              # سعی می‌کنیم بعد از متغیرهای موجود اضافه کنیم
+              if grep -q "bool ksu_execveat_hook" KernelSU/kernel/ksud.c; then
+                sed -i '/bool ksu_execveat_hook/a bool ksu_vfs_read_hook __read_mostly = true;\nbool ksu_input_hook __read_mostly = true;' KernelSU/kernel/ksud.c
+              else
+                sed -i '1a bool ksu_vfs_read_hook __read_mostly = true;\nbool ksu_execveat_hook __read_mostly = true;\nbool ksu_input_hook __read_mostly = true;' KernelSU/kernel/ksud.c
+              fi
+              echo "[+] Patched ksud.c"
+            else
+              echo "[*] ksud.c already has definitions"
+            fi
+          else
+            echo "[!] KernelSU/kernel/ksud.c not found"
+          fi
+
+          echo "[+] SukiSU hook symbols fix done"
+
       - name: Set up ccache
         if: env.ENABLE_CCACHE == 'true'
         uses: hendrikmuhs/ccache-action@v1.2
