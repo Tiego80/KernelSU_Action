@@ -1,7 +1,6 @@
 --- a/Makefile
 +++ b/Makefile
-@@ -969,13 +969,22 @@ KBUILD_CFLAGS   += $(call cc-option,-Werror=implicit-int)
- 
+@@ -971,11 +971,20 @@
  # require functions to have arguments in prototypes, not empty 'int foo()'
 -KBUILD_CFLAGS   += $(call cc-option,-Werror=strict-prototypes)
 +#KBUILD_CFLAGS   += $(call cc-option,-Werror=strict-prototypes)
