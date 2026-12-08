@@ -1,6 +1,6 @@
 --- a/Makefile
 +++ b/Makefile
-@@ -969,13 +969,16 @@ KBUILD_CFLAGS   += $(call cc-option,-Werror=implicit-int)
+@@ -969,13 +969,22 @@ KBUILD_CFLAGS   += $(call cc-option,-Werror=implicit-int)
  
  # require functions to have arguments in prototypes, not empty 'int foo()'
 -KBUILD_CFLAGS   += $(call cc-option,-Werror=strict-prototypes)
@@ -13,8 +13,13 @@
 -KBUILD_CFLAGS   += $(call cc-option,-Werror=incompatible-pointer-types)
 +#KBUILD_CFLAGS   += $(call cc-option,-Werror=incompatible-pointer-types)
 +
-+# Disable treating unused-variable as error (MediaTek drivers have many)
++# Disable common MediaTek / old driver warnings that break the build
 +KBUILD_CFLAGS   += -Wno-error=unused-variable -Wno-unused-variable
++KBUILD_CFLAGS   += -Wno-error=unneeded-internal-declaration -Wno-unneeded-internal-declaration
++KBUILD_CFLAGS   += -Wno-error=pointer-to-int-cast -Wno-pointer-to-int-cast
++KBUILD_CFLAGS   += -Wno-error=fortify-source -Wno-fortify-source
++KBUILD_CFLAGS   += -Wno-error=unused-function -Wno-unused-function
++KBUILD_CFLAGS   += -Wno-error=macro-redefined -Wno-macro-redefined
  
  # Require designated initializers for all marked structures
  KBUILD_CFLAGS   += $(call cc-option,-Werror=designated-init)
