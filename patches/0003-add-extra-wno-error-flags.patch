@@ -5,6 +5,7 @@
  KBUILD_CFLAGS   += $(call cc-option,-Werror=date-time)
  
 +# Disable common MediaTek / old driver warnings that break the build
++KBUILD_CFLAGS   += -Wno-error=unused-but-set-variable -Wno-unused-but-set-variable
 +KBUILD_CFLAGS   += -Wno-error=unused-variable -Wno-unused-variable
 +KBUILD_CFLAGS   += -Wno-error=unneeded-internal-declaration -Wno-unneeded-internal-declaration
 +KBUILD_CFLAGS   += -Wno-error=pointer-to-int-cast -Wno-pointer-to-int-cast
