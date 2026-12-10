@@ -1,17 +1,20 @@
 --- a/Makefile
 +++ b/Makefile
-@@ -739,6 +739,12 @@ KBUILD_CFLAGS += $(call cc-disable-warning, tautological-compare)
- # disable some warnings for better compatibility
+@@ -740,6 +740,15 @@ else
  KBUILD_CFLAGS += $(call cc-disable-warning, unused-but-set-variable)
+ endif
+ 
  KBUILD_CFLAGS += $(call cc-disable-warning, unused-const-variable)
 +
 +# Force disable treating warnings as errors (Samsung 4.19 + Clang)
++# Needed because some subdir Makefiles still promote warnings to errors
 +KBUILD_CFLAGS += -Wno-error
 +KBUILD_CFLAGS += -Wno-error=unused-but-set-variable
 +KBUILD_CFLAGS += -Wno-error=unused-variable
 +KBUILD_CFLAGS += -Wno-error=implicit-function-declaration
 +KBUILD_CFLAGS += -Wno-unused-but-set-variable
 +KBUILD_CFLAGS += -Wno-unused-variable
- #
- # We never want the compiler to apply randomizations that break
- # the binary layout of kernel data structures.
++
+ ifdef CONFIG_FRAME_POINTER
+ KBUILD_CFLAGS	+= -fno-omit-frame-pointer -fno-optimize-sibling-calls
+ else
