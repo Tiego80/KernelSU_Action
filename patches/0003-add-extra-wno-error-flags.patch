@@ -1,20 +1,23 @@
 --- a/Makefile
 +++ b/Makefile
-@@ -975,6 +975,18 @@
+@@ -941,6 +941,18 @@
+ # require functions to have arguments in prototypes, not empty 'int foo()'
+ KBUILD_CFLAGS   += $(call cc-option,-Werror=strict-prototypes)
+ 
  # Prohibit date/time macros, which would make the build non-deterministic
  KBUILD_CFLAGS   += $(call cc-option,-Werror=date-time)
  
-+# Disable common MediaTek / old driver warnings that break the build
++# Disable warnings-as-errors that break Samsung/MTK 4.19 + Clang
 +KBUILD_CFLAGS   += -Wno-error
++KBUILD_CFLAGS   += -Wno-error=gnu-variable-sized-type-not-at-end
++KBUILD_CFLAGS   += -Wno-gnu-variable-sized-type-not-at-end
++KBUILD_CFLAGS   += -Wno-error=format-insufficient-args
++KBUILD_CFLAGS   += -Wno-format-insufficient-args
 +KBUILD_CFLAGS   += -Wno-error=unused-but-set-variable -Wno-unused-but-set-variable
 +KBUILD_CFLAGS   += -Wno-error=unused-variable -Wno-unused-variable
-+KBUILD_CFLAGS   += -Wno-error=unneeded-internal-declaration -Wno-unneeded-internal-declaration
-+KBUILD_CFLAGS   += -Wno-error=pointer-to-int-cast -Wno-pointer-to-int-cast
-+KBUILD_CFLAGS   += -Wno-error=fortify-source -Wno-fortify-source
-+KBUILD_CFLAGS   += -Wno-error=unused-function -Wno-unused-function
 +KBUILD_CFLAGS   += -Wno-error=macro-redefined -Wno-macro-redefined
-+KBUILD_CFLAGS   += -Wno-error=incompatible-pointer-types -Wno-incompatible-pointer-types
 +KBUILD_CFLAGS   += -Wno-error=implicit-function-declaration
++KBUILD_CFLAGS   += -Wno-error=incompatible-pointer-types
 +
  \# enforce correct pointer usage
  KBUILD_CFLAGS   += $(call cc-option,-Werror=incompatible-pointer-types)
