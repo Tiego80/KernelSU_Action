@@ -1,10 +1,9 @@
 --- a/fs/namespace.c
 +++ b/fs/namespace.c
 @@ -1731,7 +1731,7 @@ int path_umount(struct path *path, int flags)
- 		return ret;
- 	}
+ 	ret = do_umount(mnt, flags);
  	/* we don't want to leak this mount */
 -	mntput_noexpire(mnt);
 +	mntput_no_expire(mnt);
- 	return 0;
+ 	return ret;
  }
