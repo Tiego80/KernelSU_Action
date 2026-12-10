@@ -1,13 +1,12 @@
 --- a/Makefile
 +++ b/Makefile
-@@ -740,6 +740,15 @@ else
- KBUILD_CFLAGS += $(call cc-disable-warning, unused-but-set-variable)
- endif
+@@ -743,6 +743,14 @@ endif
  
  KBUILD_CFLAGS += $(call cc-disable-warning, unused-const-variable)
-+
+ ifdef CONFIG_FRAME_POINTER
+ KBUILD_CFLAGS	+= -fno-omit-frame-pointer -fno-optimize-sibling-calls
+ else
 +# Force disable treating warnings as errors (Samsung 4.19 + Clang)
-+# Needed because some subdir Makefiles still promote warnings to errors
 +KBUILD_CFLAGS += -Wno-error
 +KBUILD_CFLAGS += -Wno-error=unused-but-set-variable
 +KBUILD_CFLAGS += -Wno-error=unused-variable
@@ -15,6 +14,6 @@
 +KBUILD_CFLAGS += -Wno-unused-but-set-variable
 +KBUILD_CFLAGS += -Wno-unused-variable
 +
- ifdef CONFIG_FRAME_POINTER
- KBUILD_CFLAGS	+= -fno-omit-frame-pointer -fno-optimize-sibling-calls
- else
+ \# Some targets (ARM with Thumb2, for example), can't be built with frame
+ # pointers.  For those, we don't have FUNCTION_TRACER automatically
+ # select FRAME_POINTER.  However, FUNCTION_TRACER adds -pg, and this is
